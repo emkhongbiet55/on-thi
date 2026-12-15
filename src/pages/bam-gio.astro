@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import FreeTimer from '../components/FreeTimer';
+---
+
+<Base title="Bấm giờ" active="bam-gio" description="Bấm giờ làm đề: 150 phút V-ACT, 90 phút Toán, 50 phút Lý và Anh, hoặc tự đặt.">
+  <h1 class="sr-only">Bấm giờ</h1>
+  <div class="flex min-h-[calc(100dvh-12rem)] items-center justify-center py-4">
+    <FreeTimer client:load />
+  </div>
+</Base>

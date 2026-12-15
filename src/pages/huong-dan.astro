@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import { KINDS, KIND_IDS } from '../lib/kinds';
+import { url } from '../lib/url';
+import { Upload, ArrowLeft } from 'lucide-react';
+
+const repo = (import.meta.env.PUBLIC_REPO_URL as string | undefined)?.replace(/\/+$/, '');
+const branch = 'main';
+---
+
+<Base title="Cách thêm đề" description="Hướng dẫn thêm đề thi và bài mẹo mới lên GitHub.">
+  <a href={url('de-thi/')} class="press -ml-2 inline-flex h-10 items-center gap-1.5 rounded-full px-2 text-[0.9rem] text-[var(--muted)] hover:text-[var(--fg)]">
+    <ArrowLeft className="size-4" /> Kho đề
+  </a>
+
+  <article class="mt-4 max-w-[68ch]">
+    <h1 class="text-[2.4rem] leading-[1.05] font-extrabold tracking-[-0.04em] md:text-[3.2rem]">Thêm đề mới</h1>
+    <p class="mt-4 text-[1.08rem] leading-relaxed text-[var(--muted)]">Đề nằm ngay trong kho GitHub của bạn. Tải file PDF lên đúng thư mục là web tự cập nhật sau khoảng 1–2 phút — làm được cả trên điện thoại.</p>
+
+    <h2 class="mt-12 text-[1.4rem] font-bold tracking-[-0.02em]">1. Chọn thư mục theo kỳ thi</h2>
+    <ul class="mt-4 grid gap-2 sm:grid-cols-2">
+      {
+        KIND_IDS.map((k) =>
+          repo ? (
+            <li>
+              <a href={`${repo}/upload/${branch}/public/de-thi/${k}`} target="_blank" rel="noopener" class="press card-link glass flex items-center gap-3 rounded-2xl px-4 py-3.5">
+                <span class="size-2.5 rounded-full" style={`background:${KINDS[k].mau}`} />
+                <span class="flex-1">
+                  <span class="block font-medium">{KINDS[k].ten}</span>
+                  <code class="text-[0.8rem] text-[var(--muted)]">public/de-thi/{k}</code>
+                </span>
+                <Upload className="size-4 text-[var(--muted)]" />
+              </a>
+            </li>
+          ) : (
+            <li class="glass flex items-center gap-3 rounded-2xl px-4 py-3.5">
+              <span class="size-2.5 rounded-full" style={`background:${KINDS[k].mau}`} />
+              <span>
+                <span class="block font-medium">{KINDS[k].ten}</span>
+                <code class="text-[0.8rem] text-[var(--muted)]">public/de-thi/{k}</code>
+              </span>
+            </li>
+          ),
+        )
+      }
+    </ul>
+
+    <div class="prose-vi mt-12">
+      <h2>2. Đặt tên file</h2>
+      <p>Viết không dấu, dùng gạch ngang, <strong>bắt đầu bằng năm</strong> để web tự sắp xếp:</p>
+      <ul>
+        <li><code>2026-minh-hoa-bo-gd.pdf</code> — đề</li>
+        <li><code>2026-minh-hoa-bo-gd-dap-an.pdf</code> — đáp án riêng (nếu có), web sẽ hiện nút “Xem đáp án”</li>
+      </ul>
+
+      <h2>3. Đặt tên đẹp có dấu (không bắt buộc)</h2>
+      <p>Tạo thêm file <code>.json</code> cùng tên, ví dụ <code>2026-minh-hoa-bo-gd.json</code>:</p>
+      <pre><code>{`{
+  "ten": "Đề minh họa 2026 – Bộ GD&ĐT",
+  "nguon": "Bộ GD&ĐT",
+  "moTa": "Đề minh họa chính thức, có đáp án ở cuối.",
+  "coDapAn": true,
+  "thoiGian": 90
+}`}</code></pre>
+      <p>Mọi dòng đều không bắt buộc. <code>thoiGian</code> là số phút, bỏ trống thì lấy mặc định của kỳ thi.</p>
+
+      <h2>4. Viết mẹo mới</h2>
+      <p>Tạo file <code>.md</code> trong thư mục <code>meo/toan</code>, <code>meo/ly</code>, <code>meo/anh</code> hoặc <code>meo/chung</code>, mở đầu như sau:</p>
+      <pre><code>{`---
+tieuDe: Tên bài mẹo
+chuDe: Chủ đề
+tomTat: Một câu tóm tắt
+tags: [Toán 12]
+ngay: 2027-01-05
+---
+
+Nội dung… công thức viết trong $...$`}</code></pre>
+    </div>
+  </article>
+</Base>

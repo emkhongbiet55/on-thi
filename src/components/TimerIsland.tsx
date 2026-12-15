@@ -15,6 +15,16 @@ export default function TimerIsland() {
   const [confirmStop, setConfirmStop] = useState(false);
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
+  const [path, setPath] = useState('');
+
+  // Theo dõi trang hiện tại (đảo trang mềm qua ClientRouter không tải lại island)
+  useEffect(() => {
+    const sync = () => setPath(decodeURIComponent(location.pathname));
+    sync();
+    document.addEventListener('astro:page-load', sync);
+    return () => document.removeEventListener('astro:page-load', sync);
+  }, []);
+  const onTimerPage = /\/bam-gio\/?$/.test(path);
 
   const remaining = state ? remainingMs(state, now) : 0;
   const finished = state ? isFinished(state, now) : false;
@@ -70,13 +80,13 @@ export default function TimerIsland() {
 
   const tone = finished ? 'done' : warning ? 'warn' : paused ? 'paused' : 'run';
   const dot = { run: 'bg-mint', paused: 'bg-amber-300', warn: 'bg-rose', done: 'bg-rose' }[tone];
-  const onExamPage = state?.examSlug && typeof location !== 'undefined' && decodeURIComponent(location.pathname).includes(`/de-thi/${state.examSlug}`);
+  const onExamPage = !!state?.examSlug && path.includes(`/de-thi/${state.examSlug}`);
 
   return (
     <>
       <div className="pointer-events-none fixed inset-x-0 top-[max(0.6rem,env(safe-area-inset-top))] z-50 flex justify-center px-3 md:top-auto md:bottom-6">
         <AnimatePresence>
-          {state && !finished && (
+          {state && !finished && !onTimerPage && (
             <motion.div
               ref={ref}
               key="island"
