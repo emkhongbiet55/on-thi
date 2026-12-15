@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import ExamBrowser from '../../components/ExamBrowser';
+import { getExams } from '../../lib/exam-data';
+import { url } from '../../lib/url';
+import { Plus } from 'lucide-react';
+
+const exams = getExams();
+---
+
+<Base title="Đề thi" active="de-thi" description="Kho đề V-ACT và THPT Toán, Vật lý, Tiếng Anh.">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.045em] md:text-[3.6rem]">Kho đề</h1>
+      <p class="mt-3 max-w-[46ch] text-[1.02rem] text-[var(--muted)]">Chọn một đề, bấm giờ và làm như thi thật.</p>
+    </div>
+    <a href={url('huong-dan/')} class="press btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-[0.9rem] font-medium">
+      <Plus className="size-4" /> Thêm đề
+    </a>
+  </div>
+  <ExamBrowser client:load exams={exams} />
+</Base>

@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import PdfViewer from '../../components/PdfViewer';
+import ImageViewer from '../../components/ImageViewer';
+import StartTimerButton from '../../components/StartTimerButton';
+import RecordRecent from '../../components/RecordRecent';
+import { getExams } from '../../lib/exam-data';
+import type { Exam } from '../../lib/exams';
+import { KINDS } from '../../lib/kinds';
+import { url } from '../../lib/url';
+import { ArrowLeft, Download, CircleCheck, KeyRound } from 'lucide-react';
+
+export function getStaticPaths() {
+  return getExams().map((exam) => ({ params: { slug: exam.slug }, props: { exam } }));
+}
+
+const { exam } = Astro.props as { exam: Exam };
+const kind = KINDS[exam.kind];
+const meta = [exam.nam, `${exam.phut} phút`, exam.nguon].filter(Boolean);
+---
+
+<Base title={exam.ten} active="de-thi" description={exam.moTa ?? `${kind.ten} · ${exam.ten}`}>
+  <RecordRecent client:idle slug={exam.slug} />
+
+  <a href={url(`de-thi/?ky=${exam.kind}`)} class="press -ml-2 inline-flex h-10 items-center gap-1.5 rounded-full px-2 text-[0.9rem] text-[var(--muted)] hover:text-[var(--fg)]">
+    <ArrowLeft className="size-4" /> {kind.ten}
+  </a>
+
+  <header class="mt-4 mb-8 max-w-3xl">
+    <p class="flex items-center gap-2 text-[0.88rem] text-[var(--muted)]">
+      <span class="size-2 rounded-full" style={`background:${kind.mau}`}></span>
+      {kind.ten}
+    </p>
+    <h1 class="mt-2 text-[2rem] leading-[1.08] font-extrabold tracking-[-0.035em] md:text-[2.9rem]">{exam.ten}</h1>
+    <p class="tabular mt-3 text-[0.95rem] text-[var(--muted)]">
+      {meta.join('  ·  ')}
+      {(exam.coDapAn || exam.dapAn) && (
+        <span class="ml-2 inline-flex items-center gap-1 text-mint"><CircleCheck className="size-4" /> Có đáp án</span>
+      )}
+    </p>
+    {exam.moTa && <p class="mt-4 max-w-[60ch] leading-relaxed text-[color-mix(in_oklab,var(--fg)_80%,transparent)]">{exam.moTa}</p>}
+
+    <div class="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+      <StartTimerButton client:load minutes={exam.phut} label={exam.ten} examSlug={exam.slug} />
+      {exam.dapAn && (
+        <a href={url(exam.dapAn)} target="_blank" rel="noopener" class="press btn-ghost flex h-13 items-center justify-center gap-2 rounded-2xl px-5 font-medium">
+          <KeyRound className="size-4" /> Xem đáp án
+        </a>
+      )}
+      <a href={url(exam.file)} download class="press btn-ghost flex h-13 items-center justify-center gap-2 rounded-2xl px-5 font-medium">
+        <Download className="size-4" /> Tải về
+      </a>
+    </div>
+  </header>
+
+  {exam.loai === 'pdf' ? <PdfViewer client:only="react" src={url(exam.file)} assetBase={url('')} /> : <ImageViewer images={(exam.anh ?? []).map((a) => url(a))} />}
+</Base>
