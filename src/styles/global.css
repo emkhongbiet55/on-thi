@@ -30,6 +30,7 @@
   --line: rgb(255 255 255 / 0.08);
   --line-strong: rgb(255 255 255 / 0.16);
   --island: rgb(14 14 22 / 0.82);
+  --tabbar: rgb(18 18 30 / 0.82);
   --aurora-1: rgb(124 92 255 / 0.42);
   --aurora-2: rgb(34 211 238 / 0.26);
   --aurora-3: rgb(255 77 141 / 0.16);
@@ -47,6 +48,7 @@
   --line: rgb(14 14 26 / 0.08);
   --line-strong: rgb(14 14 26 / 0.16);
   --island: rgb(14 14 22 / 0.9);
+  --tabbar: rgb(255 255 255 / 0.86);
   --aurora-1: rgb(124 92 255 / 0.22);
   --aurora-2: rgb(34 211 238 / 0.2);
   --aurora-3: rgb(255 77 141 / 0.1);
@@ -141,6 +143,13 @@ body {
   border: 1px solid var(--line);
   backdrop-filter: blur(24px) saturate(140%);
   -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+.tabbar {
+  background: var(--tabbar);
+  border: 1px solid var(--line-strong);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
 }
 
 .text-gradient {
@@ -305,4 +314,16 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* Ô tìm kiếm: khung ngoài đã có trạng thái focus, bỏ viền và nút xoá mặc định */
+input[type='search']:focus-visible {
+  outline: none;
+}
+input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+label:has(> input[type='search']:focus-visible) {
+  border-color: var(--color-ice);
 }

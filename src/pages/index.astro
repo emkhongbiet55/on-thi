@@ -31,7 +31,7 @@ const tile = 'glass relative overflow-hidden rounded-[2rem] p-6 md:p-7';
         <h2 id="bam-gio-nhanh" class="flex items-center gap-2 text-[1.05rem] font-semibold"><Timer className="size-[1.15rem] text-ice" /> Bấm giờ nhanh</h2>
         <a href={url('bam-gio/')} class="press -mr-2 rounded-full px-2 py-1 text-[0.85rem] text-[var(--muted)] hover:text-[var(--fg)]">Tự đặt</a>
       </div>
-      <QuickTimers client:load />
+      <div class="flex flex-1 flex-col"><QuickTimers client:load /></div>
       <p class="mt-auto text-[0.85rem] leading-relaxed text-[var(--muted)]">Đồng hồ vẫn chạy đúng khi bạn chuyển trang, tắt màn hình hay tải lại.</p>
     </section>
 

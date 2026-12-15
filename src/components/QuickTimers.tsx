@@ -43,13 +43,13 @@ export default function QuickTimers() {
   }
 
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid flex-1 grid-cols-3 gap-2">
       {PRESETS.map((p) => (
         <button
           key={p.phut}
           type="button"
           onClick={() => go(p)}
-          className="press group flex aspect-square flex-col items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--line-strong)]"
+          className="press group flex aspect-square flex-col md:aspect-auto md:min-h-32 items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--line-strong)]"
           aria-label={`Bấm giờ ${p.phut} phút (${p.ten})`}
         >
           <span className="tabular text-[clamp(1.6rem,6vw,2.1rem)] leading-none font-bold tracking-[-0.04em]">{p.phut}</span>

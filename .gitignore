@@ -6,3 +6,5 @@ test-results/
 playwright-report/
 .build.log
 public/pdfjs/
+.pw.log
+.e2e.log

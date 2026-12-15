@@ -50,7 +50,8 @@ export default function FreeTimer() {
     <div ref={boxRef} className={`flex flex-col items-center ${full ? 'h-full justify-center bg-[var(--bg)] p-6' : ''}`}>
       {/* Vòng tiến độ */}
       <div className="relative aspect-square w-[min(80vw,22rem)] md:w-[min(60vh,26rem)]">
-        <svg viewBox="0 0 320 320" className="size-full -rotate-90" aria-hidden="true">
+        <div className={`pointer-events-none absolute inset-[12%] rounded-full blur-3xl transition-colors duration-500 ${warn ? 'bg-rose/25' : 'bg-violet/25'}`} aria-hidden="true" />
+        <svg viewBox="0 0 320 320" className="relative size-full -rotate-90" aria-hidden="true">
           <defs>
             <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor={warn ? '#ff4d8d' : '#7c5cff'} />
@@ -68,7 +69,7 @@ export default function FreeTimer() {
             strokeLinecap="round"
             strokeDasharray={C}
             strokeDashoffset={C * (1 - progress)}
-            style={{ transition: 'stroke-dashoffset 300ms linear', filter: 'drop-shadow(0 0 14px rgb(124 92 255 / 0.45))' }}
+            style={{ transition: 'stroke-dashoffset 300ms linear' }}
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
