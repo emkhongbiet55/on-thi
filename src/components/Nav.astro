@@ -1,0 +1,73 @@
+---
+import { House, FileText, Lightbulb, Timer } from 'lucide-react';
+import { url } from '../lib/url';
+import ThemeToggle from './ThemeToggle';
+
+export type NavKey = 'home' | 'de-thi' | 'meo' | 'bam-gio' | 'none';
+interface Props {
+  active: NavKey;
+}
+const { active } = Astro.props;
+
+const items = [
+  { key: 'home', href: url(''), label: 'Trang chủ', Icon: House },
+  { key: 'de-thi', href: url('de-thi/'), label: 'Đề thi', Icon: FileText },
+  { key: 'meo', href: url('meo/'), label: 'Mẹo', Icon: Lightbulb },
+  { key: 'bam-gio', href: url('bam-gio/'), label: 'Bấm giờ', Icon: Timer },
+] as const;
+---
+
+<!-- Thanh trên: logo + (máy tính) liên kết + đổi giao diện -->
+<header class="relative z-30 mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 pt-[max(1rem,env(safe-area-inset-top))] md:px-8 md:pt-6">
+  <a href={url('')} class="press flex items-center gap-2.5 rounded-xl py-1.5" aria-label="Về trang chủ">
+    <span class="grid size-9 place-items-center rounded-[11px] bg-[linear-gradient(135deg,#7c5cff,#22d3ee)] shadow-[0_8px_24px_-8px_rgb(124_92_255/0.8)]">
+      <svg viewBox="0 0 24 24" class="size-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="13" r="7.5"></circle>
+        <path d="M12 9.5V13l2.2 1.6M10 2.5h4"></path>
+      </svg>
+    </span>
+    <span class="text-[1.05rem] font-bold tracking-[-0.02em]">Ôn thi</span>
+  </a>
+
+  <nav aria-label="Điều hướng chính" class="glass hidden items-center gap-1 rounded-full p-1.5 md:flex">
+    {
+      items.map(({ key, href, label, Icon }) => (
+        <a
+          href={href}
+          aria-current={active === key ? 'page' : undefined}
+          class:list={[
+            'press flex h-10 items-center gap-2 rounded-full px-4 text-[0.92rem] font-medium',
+            active === key ? 'bg-[var(--surface-strong)] text-[var(--fg)] shadow-[inset_0_0_0_1px_var(--line-strong)]' : 'text-[var(--muted)] hover:text-[var(--fg)]',
+          ]}
+        >
+          <Icon className="size-4" strokeWidth={2.2} aria-hidden="true" />
+          {label}
+        </a>
+      ))
+    }
+  </nav>
+
+  <ThemeToggle client:load />
+</header>
+
+<!-- Thanh tab dưới đáy (điện thoại) -->
+<nav
+  aria-label="Điều hướng chính"
+  class="glass fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex w-[min(25rem,calc(100%-1.5rem))] items-stretch justify-between rounded-[1.75rem] p-1.5 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.7)] md:hidden"
+>
+  {
+    items.map(({ key, href, label, Icon }) => (
+      <a
+        href={href}
+        aria-current={active === key ? 'page' : undefined}
+        class:list={[
+          'press flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-[1.35rem] text-[0.7rem] font-medium',
+          active === key ? 'bg-[var(--surface-strong)] text-[var(--fg)]' : 'text-[var(--muted)]',
+        ]}
+      >
+        <Icon className="size-[1.3rem]" strokeWidth={active === key ? 2.4 : 2} aria-hidden="true" />
+        {label}
+      </a>
+    ))
+  }
+</nav>

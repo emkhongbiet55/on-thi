@@ -1,0 +1,295 @@
+@import 'tailwindcss';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource/be-vietnam-pro/800.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --color-night: #07070c;
+  --color-violet: #7c5cff;
+  --color-ice: #22d3ee;
+  --color-rose: #ff4d8d;
+  --color-mint: #4ade80;
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ——— Màu theo giao diện ——— */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #07070c;
+  --fg: #f4f4f8;
+  --muted: #9a9ab0;
+  --faint: #5d5d73;
+  --surface: rgb(255 255 255 / 0.045);
+  --surface-strong: rgb(255 255 255 / 0.08);
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --island: rgb(14 14 22 / 0.82);
+  --aurora-1: rgb(124 92 255 / 0.42);
+  --aurora-2: rgb(34 211 238 / 0.26);
+  --aurora-3: rgb(255 77 141 / 0.16);
+  --grain: 0.06;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f6fb;
+  --fg: #0e0e1a;
+  --muted: #5b5b72;
+  --faint: #9a9ab0;
+  --surface: rgb(255 255 255 / 0.66);
+  --surface-strong: rgb(255 255 255 / 0.9);
+  --line: rgb(14 14 26 / 0.08);
+  --line-strong: rgb(14 14 26 / 0.16);
+  --island: rgb(14 14 22 / 0.9);
+  --aurora-1: rgb(124 92 255 / 0.22);
+  --aurora-2: rgb(34 211 238 / 0.2);
+  --aurora-3: rgb(255 77 141 / 0.1);
+  --grain: 0.035;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+::selection {
+  background: rgb(124 92 255 / 0.4);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ice);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* ——— Nền aurora ——— */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora::before,
+.aurora::after,
+.aurora > span {
+  content: '';
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  will-change: transform;
+}
+.aurora::before {
+  width: 62vmax;
+  height: 62vmax;
+  left: -18vmax;
+  top: -26vmax;
+  background: radial-gradient(circle, var(--aurora-1), transparent 65%);
+  animation: drift-a 26s ease-in-out infinite alternate;
+}
+.aurora::after {
+  width: 54vmax;
+  height: 54vmax;
+  right: -20vmax;
+  top: -6vmax;
+  background: radial-gradient(circle, var(--aurora-2), transparent 65%);
+  animation: drift-b 32s ease-in-out infinite alternate;
+}
+.aurora > span {
+  width: 46vmax;
+  height: 46vmax;
+  left: 20vmax;
+  bottom: -30vmax;
+  background: radial-gradient(circle, var(--aurora-3), transparent 65%);
+}
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes drift-a {
+  to {
+    transform: translate3d(8vmax, 6vmax, 0) scale(1.08);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate3d(-6vmax, 8vmax, 0) scale(0.94);
+  }
+}
+
+/* ——— Thành phần dùng chung ——— */
+.glass {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, #c9bcff 0%, #7c5cff 38%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme='light'] .text-gradient {
+  background-image: linear-gradient(100deg, #5b3df5 0%, #7c5cff 40%, #0891b2 100%);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* Nút: phản hồi nhấn kiểu Emil — co nhẹ, nhanh */
+.press {
+  transition:
+    transform 160ms var(--ease-out-soft),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    opacity 200ms ease;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #7c5cff, #5b8cff 55%, #22d3ee);
+  color: white;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12) inset,
+    0 10px 30px -10px rgb(124 92 255 / 0.7);
+}
+.btn-ghost {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover {
+    background: var(--surface-strong);
+    border-color: var(--line-strong);
+  }
+  .card-link:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-strong);
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ——— Bài viết mẹo ——— */
+.prose-vi {
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--fg);
+}
+.prose-vi > * + * {
+  margin-top: 1.1em;
+}
+.prose-vi h2 {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-top: 2.2em;
+}
+.prose-vi h3 {
+  font-size: 1.2rem;
+  font-weight: 650;
+  margin-top: 1.8em;
+}
+.prose-vi p,
+.prose-vi li {
+  color: color-mix(in oklab, var(--fg) 86%, transparent);
+}
+.prose-vi ul,
+.prose-vi ol {
+  padding-left: 1.3em;
+}
+.prose-vi ul {
+  list-style: disc;
+}
+.prose-vi ol {
+  list-style: decimal;
+}
+.prose-vi li + li {
+  margin-top: 0.4em;
+}
+.prose-vi li::marker {
+  color: var(--color-violet);
+}
+.prose-vi strong {
+  color: var(--fg);
+  font-weight: 650;
+}
+.prose-vi a {
+  color: var(--color-ice);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-vi code {
+  font-size: 0.9em;
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  background: var(--surface-strong);
+}
+.prose-vi blockquote {
+  border-left: 3px solid var(--color-violet);
+  padding: 0.2em 0 0.2em 1em;
+  color: var(--muted);
+}
+.prose-vi table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  display: block;
+  overflow-x: auto;
+}
+.prose-vi th,
+.prose-vi td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.55em 0.8em;
+  text-align: left;
+  vertical-align: top;
+}
+.prose-vi th {
+  font-weight: 650;
+}
+.prose-vi .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.4em 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,61 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Nav, { type NavKey } from '../components/Nav.astro';
+import TimerIsland from '../components/TimerIsland';
+import { url } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: NavKey;
+  katex?: boolean;
+}
+const { title, description = 'Kho đề V-ACT, THPT Toán · Lý · Anh, mẹo làm bài và bấm giờ làm đề.', active = 'none', katex = false } = Astro.props;
+const fullTitle = title ? `${title} · Ôn thi` : 'Ôn thi — đề, mẹo và bấm giờ';
+---
+
+<!doctype html>
+<html lang="vi" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#07070c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href={url('icon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('icon-192.png')} />
+    <link rel="manifest" href={url('manifest.webmanifest')} />
+    {katex && <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" crossorigin="anonymous" />}
+    <script is:inline>
+      (function () {
+        function apply() {
+          var t = 'dark';
+          try {
+            t = localStorage.getItem('studyweb.theme') || 'dark';
+          } catch (e) {}
+          document.documentElement.dataset.theme = t;
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', t === 'dark' ? '#07070c' : '#f5f6fb');
+        }
+        apply();
+        document.addEventListener('astro:after-swap', apply);
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body class="pb-28 md:pb-16">
+    <div class="aurora" aria-hidden="true"><span></span></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <Nav active={active} />
+
+    <main id="noi-dung" class="relative mx-auto w-full max-w-6xl px-5 pt-6 md:px-8 md:pt-10">
+      <slot />
+    </main>
+
+    <TimerIsland client:load transition:persist="timer-island" />
+  </body>
+</html>

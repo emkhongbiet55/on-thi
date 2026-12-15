@@ -1,0 +1,5 @@
+---
+import Base from '../layouts/Base.astro';
+import StartTimerButton from '../components/StartTimerButton';
+---
+<Base active="home"><h1 class="text-5xl font-bold text-gradient">Ôn thi</h1><StartTimerButton client:load minutes={1} label="Thử" /></Base>
