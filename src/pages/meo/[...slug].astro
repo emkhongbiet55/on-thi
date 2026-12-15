@@ -1,0 +1,54 @@
+---
+import 'katex/dist/katex.min.css';
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { getTips, type TipEntry } from '../../lib/tips';
+import { SUBJECTS, subjectOf } from '../../lib/subjects';
+import { url } from '../../lib/url';
+import { ArrowLeft } from 'lucide-react';
+
+export async function getStaticPaths() {
+  const tips = await getTips();
+  return tips.map((tip) => ({ params: { slug: tip.id }, props: { tip, related: tips.filter((t) => t.id !== tip.id && subjectOf(t.id) === subjectOf(tip.id)).slice(0, 3) } }));
+}
+
+const { tip, related } = Astro.props as { tip: TipEntry; related: TipEntry[] };
+const { Content } = await render(tip);
+const mon = SUBJECTS[subjectOf(tip.id)];
+---
+
+<Base title={tip.data.tieuDe} active="meo" description={tip.data.tomTat}>
+  <a href={url('meo/')} class="press -ml-2 inline-flex h-10 items-center gap-1.5 rounded-full px-2 text-[0.9rem] text-[var(--muted)] hover:text-[var(--fg)]">
+    <ArrowLeft className="size-4" /> Mẹo
+  </a>
+
+  <article class="mx-auto mt-4 max-w-[68ch]">
+    <p class="flex items-center gap-2 text-[0.88rem] text-[var(--muted)]">
+      <span class="size-2 rounded-full" style={`background:${mon.mau}`}></span>
+      {mon.ten} · {tip.data.chuDe}
+    </p>
+    <h1 class="mt-3 text-[2rem] leading-[1.1] font-extrabold tracking-[-0.035em] text-balance md:text-[2.75rem]">{tip.data.tieuDe}</h1>
+    {tip.data.tomTat && <p class="mt-4 text-[1.1rem] leading-relaxed text-[var(--muted)]">{tip.data.tomTat}</p>}
+    <div class="my-8 h-px bg-[var(--line)]"></div>
+    <div class="prose-vi">
+      <Content />
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <aside class="mx-auto mt-16 max-w-[68ch]">
+        <h2 class="text-[1.1rem] font-semibold">Cùng môn {mon.ten}</h2>
+        <ul class="mt-3 grid gap-2">
+          {related.map((r) => (
+            <li>
+              <a href={url(`meo/${r.id}/`)} class="press card-link glass block rounded-2xl px-5 py-4">
+                <span class="font-medium">{r.data.tieuDe}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )
+  }
+</Base>

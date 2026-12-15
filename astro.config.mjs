@@ -12,6 +12,6 @@ export default defineConfig({
   base,
   trailingSlash: 'ignore',
   integrations: [react()],
-  markdown: { remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] },
+  markdown: { remarkPlugins: [remarkMath], rehypePlugins: [[rehypeKatex, { strict: false }]] },
   vite: { plugins: [tailwindcss()] },
 });

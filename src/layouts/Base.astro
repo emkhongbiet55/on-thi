@@ -9,9 +9,8 @@ interface Props {
   title?: string;
   description?: string;
   active?: NavKey;
-  katex?: boolean;
 }
-const { title, description = 'Kho đề V-ACT, THPT Toán · Lý · Anh, mẹo làm bài và bấm giờ làm đề.', active = 'none', katex = false } = Astro.props;
+const { title, description = 'Kho đề V-ACT, THPT Toán · Lý · Anh, mẹo làm bài và bấm giờ làm đề.', active = 'none' } = Astro.props;
 const fullTitle = title ? `${title} · Ôn thi` : 'Ôn thi — đề, mẹo và bấm giờ';
 ---
 
@@ -28,7 +27,6 @@ const fullTitle = title ? `${title} · Ôn thi` : 'Ôn thi — đề, mẹo và 
     <link rel="icon" href={url('icon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={url('icon-192.png')} />
     <link rel="manifest" href={url('manifest.webmanifest')} />
-    {katex && <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" crossorigin="anonymous" />}
     <script is:inline>
       (function () {
         function apply() {

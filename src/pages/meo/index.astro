@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import TipBrowser from '../../components/TipBrowser';
+import { getTips, toItem } from '../../lib/tips';
+
+const tips = (await getTips()).map(toItem);
+---
+
+<Base title="Mẹo & phương pháp" active="meo" description="Mẹo làm bài, công thức và phương pháp ôn V-ACT, THPT Toán, Vật lý, Tiếng Anh.">
+  <div class="mb-8">
+    <h1 class="text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.045em] md:text-[3.6rem]">Mẹo &amp; phương pháp</h1>
+    <p class="mt-3 max-w-[50ch] text-[1.02rem] text-[var(--muted)]">Ghi lại cách làm hay, công thức hay quên và chiến thuật phòng thi.</p>
+  </div>
+  <TipBrowser client:load tips={tips} />
+</Base>
