@@ -129,6 +129,8 @@ function PdfPage({ doc, n, width, ratio, onVisible }: PageProps) {
   const [near, setNear] = useState(false);
   const [pageRatio, setPageRatio] = useState(ratio);
   const [drawn, setDrawn] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   // Chỉ vẽ khi gần khung nhìn
   useEffect(() => {
@@ -145,7 +147,17 @@ function PdfPage({ doc, n, width, ratio, onVisible }: PageProps) {
   }, [n, onVisible]);
 
   useEffect(() => {
-    if (!near) return;
+    if (!near) {
+      // Rời xa khung nhìn: giải phóng bộ nhớ canvas (PDF dài trên điện thoại dễ hết RAM)
+      const canvas = canvasRef.current;
+      if (canvas && canvas.width > 0) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+      setDrawn(false);
+      return;
+    }
+    setFailed(false);
     let task: RenderTask | null = null;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
@@ -163,8 +175,11 @@ function PdfPage({ doc, n, width, ratio, onVisible }: PageProps) {
         task = page.render({ canvas, viewport: vp });
         await task.promise;
         if (!cancelled) setDrawn(true);
-      } catch {
-        /* huỷ vẽ khi đổi zoom: bỏ qua */
+      } catch (e) {
+        // Huỷ vẽ (đổi zoom, cuộn đi) là bình thường; lỗi thật thì cho thử lại
+        if ((e as Error)?.name === 'RenderingCancelledException' || cancelled) return;
+        console.warn(`Không vẽ được trang ${n}`, e);
+        setFailed(true);
       }
     }, 60);
     return () => {
@@ -172,7 +187,7 @@ function PdfPage({ doc, n, width, ratio, onVisible }: PageProps) {
       window.clearTimeout(timer);
       task?.cancel();
     };
-  }, [near, doc, n, width]);
+  }, [near, doc, n, width, attempt]);
 
   return (
     <div
@@ -182,8 +197,16 @@ function PdfPage({ doc, n, width, ratio, onVisible }: PageProps) {
       aria-label={`Trang ${n}`}
       role="img"
     >
-      <canvas ref={canvasRef} className={`block h-full w-full transition-opacity duration-300 ${drawn ? 'opacity-100' : 'opacity-0'}`} />
-      {!drawn && <span className="absolute inset-0 grid place-items-center text-sm text-neutral-400">Trang {n}</span>}
+      <canvas ref={canvasRef} aria-hidden="true" className={`block h-full w-full transition-opacity duration-300 ${drawn ? 'opacity-100' : 'opacity-0'}`} />
+      {!drawn && !failed && <span className="absolute inset-0 grid place-items-center text-sm text-neutral-400">Trang {n}</span>}
+      {failed && (
+        <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-neutral-500">
+          Không vẽ được trang {n}
+          <button type="button" onClick={() => setAttempt((a) => a + 1)} className="press h-10 rounded-full bg-neutral-900 px-4 font-medium text-white">
+            Thử lại
+          </button>
+        </span>
+      )}
     </div>
   );
 }

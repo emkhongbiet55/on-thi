@@ -70,3 +70,15 @@ test('giao diện sáng', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.screenshot({ path: `test-results/shots/sang-${test.info().project.name}.png`, fullPage: true });
 });
+
+test('PDF dài: trang đã cuộn qua được giải phóng bộ nhớ', async ({ page }) => {
+  await page.goto('/de-thi/vact/2026-chinh-thuc-dot-2/');
+  const first = page.locator('canvas').first();
+  await expect(first).toHaveClass(/opacity-100/, { timeout: 30_000 });
+  expect(await first.evaluate((c: HTMLCanvasElement) => c.width)).toBeGreaterThan(0);
+  for (let i = 0; i < 12; i++) {
+    await page.mouse.wheel(0, 4000);
+    await page.waitForTimeout(150);
+  }
+  await expect.poll(() => first.evaluate((c: HTMLCanvasElement) => c.width), { timeout: 10_000 }).toBe(0);
+});

@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Pause, Play, Plus, Square, FileText, BellRing } from 'lucide-react';
 import { useTimer } from '../lib/useTimer';
 import { formatClock, isFinished, isPaused, isWarning, markAlarmed, remainingMs, saveTimer } from '../lib/timer';
-import { playAlarm, useWakeLock } from '../lib/alarm';
+import { installAudioUnlock, playAlarm, useWakeLock } from '../lib/alarm';
 import { url } from '../lib/url';
 
 const SPRING = { type: 'spring', bounce: 0.22, duration: 0.5 } as const;
@@ -33,6 +33,9 @@ export default function TimerIsland() {
   const progress = state ? 1 - remaining / state.durationMs : 0;
 
   useWakeLock(!!state && !paused && !finished);
+
+  // Chuông kêu được cả sau khi tải lại trang: mở khoá âm thanh ở lần chạm đầu tiên
+  useEffect(() => installAudioUnlock(), []);
 
   // Báo hết giờ đúng một lần cho mỗi đồng hồ
   useEffect(() => {

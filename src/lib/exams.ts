@@ -41,8 +41,20 @@ export function prettifyName(base: string): string {
   return s ? s[0].toUpperCase() + s.slice(1) : base;
 }
 
+/** Chỉ giữ a-z, 0-9, gạch ngang (bỏ dấu tiếng Việt). */
 function slugify(base: string): string {
-  return base.toLowerCase().trim().replace(/\s+/g, '-');
+  return base
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** Đường dẫn trong public/, mã hoá từng đoạn để tên file lạ vẫn mở được. */
+function publicPath(...segments: string[]): string {
+  return ['de-thi', ...segments.map(encodeURIComponent)].join('/');
 }
 
 function readSidecar(abs: string, rel: string): Sidecar {
@@ -74,18 +86,17 @@ export function scanExams(publicDir: string): Exam[] {
       const base = isPdf ? ent.name.replace(/\.pdf$/i, '') : ent.name;
       if (ANSWER_SUFFIX.test(base)) continue;
 
-      const rel = (f: string) => `de-thi/${kind}/${f}`;
       let anh: string[] | undefined;
       if (isImgDir) {
         anh = fs
           .readdirSync(path.join(dir, ent.name))
           .filter((f) => IMG.test(f))
           .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-          .map((f) => rel(`${ent.name}/${f}`));
+          .map((f) => publicPath(kind, ent.name, f));
         if (anh.length === 0) continue;
       }
 
-      const meta = readSidecar(path.join(dir, `${base}.json`), rel(`${base}.json`));
+      const meta = readSidecar(path.join(dir, `${base}.json`), `de-thi/${kind}/${base}.json`);
       const answer = [...names].find((n) => n.toLowerCase() === `${base}-dap-an.pdf`.toLowerCase());
       const yearMatch = base.match(/^(\d{4})/);
 
@@ -98,8 +109,8 @@ export function scanExams(publicDir: string): Exam[] {
         ...(meta.nguon && { nguon: meta.nguon }),
         ...(meta.moTa && { moTa: meta.moTa }),
         ...(meta.coDapAn !== undefined && { coDapAn: meta.coDapAn }),
-        file: isPdf ? rel(ent.name) : anh![0],
-        ...(answer && { dapAn: rel(answer) }),
+        file: isPdf ? publicPath(kind, ent.name) : anh![0],
+        ...(answer && { dapAn: publicPath(kind, answer) }),
         loai: isPdf ? 'pdf' : 'anh',
         ...(anh && { anh }),
       });

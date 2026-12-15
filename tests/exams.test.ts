@@ -101,6 +101,23 @@ describe('scanExams', () => {
   });
 });
 
+describe('tên file có ký tự đặc biệt', () => {
+  it('slug chỉ gồm a-z 0-9 và gạch ngang, đường dẫn file được mã hoá URL', () => {
+    put('vact/Đề 1 #2 (bản).pdf');
+    put('vact/Đề 1 #2 (bản)-dap-an.pdf');
+    const [e] = scanExams(root);
+    expect(e.slug).toBe('vact/de-1-2-ban');
+    expect(e.file).toBe(`de-thi/vact/${encodeURIComponent('Đề 1 #2 (bản).pdf')}`);
+    expect(e.dapAn).toBe(`de-thi/vact/${encodeURIComponent('Đề 1 #2 (bản)-dap-an.pdf')}`);
+  });
+
+  it('ảnh trong thư mục có dấu cách cũng được mã hoá', () => {
+    put('thpt-anh/de thu/1.jpg');
+    const [e] = scanExams(root);
+    expect(e.anh).toEqual([`de-thi/thpt-anh/${encodeURIComponent('de thu')}/1.jpg`]);
+  });
+});
+
 describe('prettifyName', () => {
   it('bỏ năm đầu, đổi gạch thành khoảng trắng, viết hoa chữ đầu', () => {
     expect(prettifyName('2025-chinh-thuc_ma-101')).toBe('Chinh thuc ma 101');

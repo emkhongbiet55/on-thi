@@ -27,6 +27,17 @@ export function unlockAudio(): void {
   } catch {}
 }
 
+/**
+ * Trình duyệt chỉ cho phát âm sau một thao tác của người dùng. Sau khi tải lại
+ * trang thì chưa có thao tác nào, nên mở khoá ở lần chạm/phím đầu tiên bất kỳ.
+ */
+export function installAudioUnlock(target: EventTarget = window): () => void {
+  const events = ['pointerdown', 'keydown', 'touchend'];
+  const handler = () => unlockAudio();
+  events.forEach((e) => target.addEventListener(e, handler, { passive: true } as AddEventListenerOptions));
+  return () => events.forEach((e) => target.removeEventListener(e, handler));
+}
+
 /** Ba tiếng chuông ngắn + rung. */
 export function playAlarm(): void {
   try {
