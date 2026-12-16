@@ -637,3 +637,18 @@ html.fx .wipe-in {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Trình xem PDF: vuốt cuộn bình thường, chụm hai ngón do trình xem tự xử lý; kéo chuột để di chuyển khi phóng to */
+.pdf-scroll {
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+}
+@media (pointer: fine) {
+  .pdf-scroll.is-zoomed {
+    cursor: grab;
+  }
+  .pdf-scroll[data-dragging] {
+    cursor: grabbing;
+    user-select: none;
+  }
+}

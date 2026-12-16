@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Minus, Plus, Download, LoaderCircle, TriangleAlert } from 'lucide-react';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 
@@ -8,7 +8,23 @@ interface Props {
   assetBase: string;
 }
 
-const ZOOMS = [0.75, 1, 1.25, 1.5, 1.75, 2];
+const ZOOMS = [0.75, 1, 1.25, 1.5, 2, 2.5, 3];
+
+/** Điểm neo khi đổi cỡ: vị trí tương đối trên cột trang (fx, fy) phải nằm lại đúng chỗ trên màn hình (ax, ay). */
+interface Anchor {
+  fx: number;
+  fy: number;
+  ax: number;
+  ay: number;
+}
+
+function nearestZoom(z: number): number {
+  let best = 0;
+  ZOOMS.forEach((v, i) => {
+    if (Math.abs(v - z) < Math.abs(ZOOMS[best] - z)) best = i;
+  });
+  return best;
+}
 
 export default function PdfViewer({ src, assetBase }: Props) {
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
@@ -18,6 +34,11 @@ export default function PdfViewer({ src, assetBase }: Props) {
   const [current, setCurrent] = useState(1);
   const [width, setWidth] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const colRef = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<Anchor | null>(null);
+  const zoomIdxRef = useRef(zoomIdx);
+  zoomIdxRef.current = zoomIdx;
 
   // Tải tài liệu
   useEffect(() => {
@@ -66,6 +87,125 @@ export default function PdfViewer({ src, assetBase }: Props) {
 
   const onVisible = useCallback((n: number) => setCurrent(n), []);
 
+  /** Đổi mức phóng to, giữ nguyên điểm (ax, ay) trên màn hình; mặc định là giữa vùng đang xem. */
+  const zoomTo = useCallback((idx: number, ax?: number, ay?: number) => {
+    const next = Math.min(ZOOMS.length - 1, Math.max(0, idx));
+    if (next === zoomIdxRef.current) return;
+    const sc = scrollRef.current;
+    const col = colRef.current;
+    if (sc && col) {
+      const r = sc.getBoundingClientRect();
+      const c = col.getBoundingClientRect();
+      const x = ax ?? r.left + r.width / 2;
+      const y = ay ?? Math.min(Math.max(innerHeight / 2, r.top), r.bottom);
+      anchorRef.current = { fx: (x - c.left) / c.width, fy: (y - c.top) / c.height, ax: x, ay: y };
+    }
+    setZoomIdx(next);
+  }, []);
+
+  // Sau khi đổi cỡ: cuộn để điểm neo nằm lại đúng chỗ
+  useLayoutEffect(() => {
+    const a = anchorRef.current;
+    const sc = scrollRef.current;
+    const col = colRef.current;
+    if (!a || !sc || !col) return;
+    anchorRef.current = null;
+    const c = col.getBoundingClientRect();
+    sc.scrollLeft += c.left + a.fx * c.width - a.ax;
+    window.scrollBy(0, c.top + a.fy * c.height - a.ay);
+  }, [pageWidth]);
+
+  // Kéo chuột để di chuyển, Ctrl + lăn chuột (hoặc chụm trên touchpad) để phóng to, chụm hai ngón trên điện thoại
+  useEffect(() => {
+    const sc = scrollRef.current;
+    const col = colRef.current;
+    if (!sc || !col) return;
+
+    let drag: { x: number; y: number; id: number } | null = null;
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (ZOOMS[zoomIdxRef.current] <= 1 && sc.scrollWidth <= sc.clientWidth) return;
+      e.preventDefault();
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      sc.setPointerCapture(e.pointerId);
+      sc.dataset.dragging = '';
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      sc.scrollLeft -= e.clientX - drag.x;
+      window.scrollBy(0, -(e.clientY - drag.y));
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null;
+      delete sc.dataset.dragging;
+      if (sc.hasPointerCapture(e.pointerId)) sc.releasePointerCapture(e.pointerId);
+    };
+
+    let wheelAcc = 0;
+    let wheelAt = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      wheelAcc += e.deltaY;
+      const now = performance.now();
+      if (Math.abs(wheelAcc) < 40 || now - wheelAt < 120) return;
+      zoomTo(zoomIdxRef.current + (wheelAcc < 0 ? 1 : -1), e.clientX, e.clientY);
+      wheelAcc = 0;
+      wheelAt = now;
+    };
+
+    let pinch: { d0: number; z0: number; mx: number; my: number; s: number } | null = null;
+    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 2) return;
+      const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      const c = col.getBoundingClientRect();
+      pinch = { d0: dist(e.touches) || 1, z0: ZOOMS[zoomIdxRef.current], mx, my, s: 1 };
+      col.style.transformOrigin = `${mx - c.left}px ${my - c.top}px`;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      const lo = ZOOMS[0] / pinch.z0;
+      const hi = ZOOMS[ZOOMS.length - 1] / pinch.z0;
+      pinch.s = Math.min(hi, Math.max(lo, dist(e.touches) / pinch.d0));
+      col.style.transform = `scale(${pinch.s})`;
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!pinch || e.touches.length >= 2) return;
+      const { z0, s, mx, my } = pinch;
+      pinch = null;
+      col.style.transform = '';
+      col.style.transformOrigin = '';
+      zoomTo(nearestZoom(z0 * s), mx, my);
+    };
+
+    sc.addEventListener('pointerdown', onDown);
+    sc.addEventListener('pointermove', onMove);
+    sc.addEventListener('pointerup', onUp);
+    sc.addEventListener('pointercancel', onUp);
+    sc.addEventListener('wheel', onWheel, { passive: false });
+    sc.addEventListener('touchstart', onTouchStart, { passive: true });
+    sc.addEventListener('touchmove', onTouchMove, { passive: false });
+    sc.addEventListener('touchend', onTouchEnd);
+    sc.addEventListener('touchcancel', onTouchEnd);
+    return () => {
+      sc.removeEventListener('pointerdown', onDown);
+      sc.removeEventListener('pointermove', onMove);
+      sc.removeEventListener('pointerup', onUp);
+      sc.removeEventListener('pointercancel', onUp);
+      sc.removeEventListener('wheel', onWheel);
+      sc.removeEventListener('touchstart', onTouchStart);
+      sc.removeEventListener('touchmove', onTouchMove);
+      sc.removeEventListener('touchend', onTouchEnd);
+      sc.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, [zoomTo]);
+
   if (error) {
     return (
       <div className="glass flex flex-col items-center gap-4 rounded-3xl px-6 py-14 text-center">
@@ -86,19 +226,23 @@ export default function PdfViewer({ src, assetBase }: Props) {
             {doc ? `Trang ${current}/${doc.numPages}` : 'Đang tải đề…'}
           </span>
           <span className="mx-1 h-5 w-px bg-[var(--line)]" aria-hidden="true" />
-          <button type="button" className="press grid size-10 place-items-center rounded-full hover:bg-[var(--surface-strong)] disabled:opacity-35" onClick={() => setZoomIdx((i) => Math.max(0, i - 1))} disabled={zoomIdx === 0} aria-label="Thu nhỏ">
+          <button type="button" className="press grid size-10 place-items-center rounded-full hover:bg-[var(--surface-strong)] disabled:opacity-35" onClick={() => zoomTo(zoomIdx - 1)} disabled={zoomIdx === 0} aria-label="Thu nhỏ">
             <Minus className="size-4" />
           </button>
           <span className="tabular w-12 text-center">{Math.round(zoom * 100)}%</span>
-          <button type="button" className="press grid size-10 place-items-center rounded-full hover:bg-[var(--surface-strong)] disabled:opacity-35" onClick={() => setZoomIdx((i) => Math.min(ZOOMS.length - 1, i + 1))} disabled={zoomIdx === ZOOMS.length - 1} aria-label="Phóng to">
+          <button type="button" className="press grid size-10 place-items-center rounded-full hover:bg-[var(--surface-strong)] disabled:opacity-35" onClick={() => zoomTo(zoomIdx + 1)} disabled={zoomIdx === ZOOMS.length - 1} aria-label="Phóng to">
             <Plus className="size-4" />
           </button>
         </div>
       </div>
 
       <div ref={wrapRef} className="w-full">
-        <div className="overflow-x-auto pb-2">
-          <div className="mx-auto flex flex-col items-center gap-4" style={{ width: pageWidth }}>
+        <div
+          ref={scrollRef}
+          data-pdf-scroll=""
+          className={`pdf-scroll overflow-x-auto pb-2 ${zoom > 1 ? 'is-zoomed' : ''}`}
+        >
+          <div ref={colRef} className="mx-auto flex flex-col items-center gap-4" style={{ width: pageWidth }}>
             {!doc && (
               <div className="grid w-full place-items-center rounded-2xl bg-[var(--surface)]" style={{ height: pageWidth * ratio }}>
                 <LoaderCircle className="size-7 animate-spin text-[var(--muted)]" />
@@ -166,7 +310,7 @@ function PdfPage({ doc, n, width, ratio, onVisible }: PageProps) {
         if (cancelled) return;
         const base = page.getViewport({ scale: 1 });
         setPageRatio(base.height / base.width);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2, 4096 / width);
         const vp = page.getViewport({ scale: (width / base.width) * dpr });
         const canvas = canvasRef.current;
         if (!canvas) return;
