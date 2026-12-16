@@ -10,6 +10,7 @@ import { SUBJECTS, subjectOf } from '../lib/subjects';
 import { url } from '../lib/url';
 import { ArrowUpRight, Timer, History, Lightbulb, FileText } from 'lucide-react';
 import SplitText from '../components/SplitText.astro';
+import HeroIllustration from '../components/HeroIllustration.astro';
 
 const exams = getExams();
 const lite = exams.map(({ slug, ten, kind, phut }) => ({ slug, ten, kind, phut }));
@@ -17,15 +18,9 @@ const counts = Object.fromEntries(KIND_IDS.map((k) => [k, exams.filter((e) => e.
 const tips = (await getTips()).slice(0, 3);
 const tile = 'glass relative overflow-hidden rounded-[2rem] p-6 md:p-7';
 const allTips = await getTips();
-// Ba tờ đề trong chồng giấy 3D: lấy đề mới nhất của mỗi kỳ thi có đề
-const papers = KIND_IDS.map((k) => exams.find((e) => e.kind === k)).filter((e) => e !== undefined).slice(0, 3);
-const paperPos = [
-  { x: '-18%', y: '10%', z: '-60px', r: '-9deg', fd: '0s' },
-  { x: '14%', y: '-4%', z: '0px', r: '5deg', fd: '-2.3s' },
-  { x: '-2%', y: '-16%', z: '70px', r: '-2deg', fd: '-4.1s' },
-];
 const marquee = exams.slice(0, 12);
-const paperData = papers.map((e) => ({ ten: e.ten, ky: KINDS[e.kind].ten, mau: KINDS[e.kind].mau, phut: e.phut, href: url(`de-thi/${e.slug}/`) }));
+const vactNam = exams.find((e) => e.kind === 'vact')?.nam;
+const heroTitle = vactNam ? `Đề luyện V-ACT ${vactNam}` : 'Đề luyện V-ACT';
 ---
 
 <Base active="home">
@@ -53,39 +48,9 @@ const paperData = papers.map((e) => ({ ten: e.ten, ky: KINDS[e.kind].ten, mau: K
       </p>
     </div>
 
-    <!-- Cảnh 3D (Three.js). Trước khi tải xong / máy không có WebGL: chồng giấy CSS -->
-    <div id="hero-3d" class="hero-3d relative -mx-5 h-[24rem] md:col-span-5 md:mx-0 md:-mr-10 md:h-[34rem]" data-papers={JSON.stringify(paperData)} aria-hidden="true">
-     <div class="paper-stage hero-fallback absolute inset-0" data-tilt="10">
-      <div class="paper-stack">
-        {
-          papers.map((e, k) => (
-            <div class="paper" style={`--k:${k};--x:${paperPos[k].x};--y:${paperPos[k].y};--z:${paperPos[k].z};--r:${paperPos[k].r};--fd:${paperPos[k].fd}`}>
-              <span class="flex items-center gap-2 text-[0.7rem] font-semibold text-[#55557a]">
-                <span class="size-2 rounded-full" style={`background:${KINDS[e.kind].mau}`} />
-                {KINDS[e.kind].ten}
-                <span class="tabular ml-auto">{e.phut} phút</span>
-              </span>
-              <span class="mt-3 block text-[1.02rem] leading-snug font-bold tracking-[-0.01em]">{e.ten}</span>
-              <span class="mt-4 flex flex-col gap-2">
-                <span class="paper-line w-full" />
-                <span class="paper-line w-[86%]" />
-                <span class="paper-line w-[92%]" />
-                <span class="paper-line w-[60%]" />
-              </span>
-              <span class="mt-5 grid grid-cols-4 gap-1.5">
-                {['A', 'B', 'C', 'D'].map((c, j) => (
-                  <span class={`grid h-6 place-items-center rounded-md text-[0.68rem] font-semibold ${j === (k + 1) % 4 ? 'text-white' : 'bg-[rgb(27_27_46/0.07)] text-[#55557a]'}`} style={j === (k + 1) % 4 ? `background:${KINDS[e.kind].mau}` : ''}>{c}</span>
-                ))}
-              </span>
-              <span class="mt-4 flex flex-col gap-2">
-                <span class="paper-line w-[94%]" />
-                <span class="paper-line w-[70%]" />
-              </span>
-            </div>
-          ))
-        }
-      </div>
-     </div>
+    <!-- Tranh minh hoạ chuyển động: bút tô đáp án, đồng hồ chạy, con dấu điểm -->
+    <div class="relative mx-auto w-full max-w-[30rem] md:col-span-5 md:max-w-none md:-mr-6" data-reveal="200">
+      <HeroIllustration title={heroTitle} kind={KINDS.vact.ten} mau={KINDS.vact.mau} phut={KINDS.vact.phut} />
     </div>
   </section>
 
@@ -128,7 +93,7 @@ const paperData = papers.map((e) => ({ ten: e.ten, ky: KINDS[e.kind].ten, mau: K
     <nav class="grid grid-cols-2 gap-3 md:col-span-12 md:grid-cols-4 md:gap-4" aria-label="Đề theo kỳ thi">
       {
         KIND_IDS.map((k, i) => (
-          <a href={url(`de-thi/?ky=${k}`)} data-reveal={String([0, 60, 100, 150][i])} data-tilt="9" class="press card-link glass group relative flex min-h-36 flex-col justify-between overflow-hidden rounded-[1.75rem] p-5">
+          <a href={url(`de-thi/?ky=${k}`)} data-reveal={String([0, 60, 100, 150][i])} class="press card-link glass group relative flex min-h-36 flex-col justify-between overflow-hidden rounded-[1.75rem] p-5">
             <span class="pointer-events-none absolute -right-10 -bottom-12 size-36 rounded-full opacity-40 blur-2xl transition-opacity duration-300 group-hover:opacity-70" style={`background:${KINDS[k].mau}`} aria-hidden="true" />
             <span class="flex items-center justify-between">
               <span class="size-2.5 rounded-full" style={`background:${KINDS[k].mau}`} />
@@ -176,25 +141,3 @@ const paperData = papers.map((e) => ({ ten: e.ten, ky: KINDS[e.kind].ten, mau: K
   </div>
 </Base>
 
-<script>
-  import { navigate } from 'astro:transitions/client';
-
-  let cleanup: (() => void) | null = null;
-  async function init() {
-    const host = document.getElementById('hero-3d');
-    if (!host || host.dataset.mounted) return;
-    host.dataset.mounted = '1';
-    try {
-      const { mountHeroScene } = await import('../scripts/hero-scene');
-      cleanup = await mountHeroScene(host, JSON.parse(host.dataset.papers ?? '[]'), (href) => navigate(href));
-    } catch (e) {
-      console.warn('Không dựng được cảnh 3D, dùng chồng giấy thường', e);
-    }
-  }
-  document.addEventListener('astro:page-load', init);
-  document.addEventListener('astro:before-swap', () => {
-    cleanup?.();
-    cleanup = null;
-  });
-  init();
-</script>
