@@ -26,7 +26,7 @@ test('kho đề lọc được và mở đề vẽ được trang PDF', async ({
   await page.getByRole('link', { name: /Đề minh họa chính thức 2026/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Đề minh họa chính thức 2026/);
   await expect(page.getByText(/Trang 1\/\d+/)).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('canvas').first()).toHaveClass(/opacity-100/, { timeout: 30_000 });
+  await expect(page.locator('main canvas').first()).toHaveClass(/opacity-100/, { timeout: 30_000 });
   await page.screenshot({ path: `test-results/shots/xem-de-${test.info().project.name}.png` });
   expect(errors).toEqual([]);
 });
@@ -73,7 +73,7 @@ test('giao diện sáng', async ({ page }) => {
 
 test('PDF dài: trang đã cuộn qua được giải phóng bộ nhớ', async ({ page }) => {
   await page.goto('/de-thi/vact/2026-chinh-thuc-dot-2/');
-  const first = page.locator('canvas').first();
+  const first = page.locator('main canvas').first();
   await expect(first).toHaveClass(/opacity-100/, { timeout: 30_000 });
   expect(await first.evaluate((c: HTMLCanvasElement) => c.width)).toBeGreaterThan(0);
   for (let i = 0; i < 12; i++) {

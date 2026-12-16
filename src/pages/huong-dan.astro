@@ -1,4 +1,5 @@
 ---
+import SplitText from '../components/SplitText.astro';
 import Base from '../layouts/Base.astro';
 import { KINDS, KIND_IDS } from '../lib/kinds';
 import { url } from '../lib/url';
@@ -14,7 +15,7 @@ const branch = 'main';
   </a>
 
   <article class="mt-4 max-w-[68ch]">
-    <h1 class="text-[2.4rem] leading-[1.05] font-extrabold tracking-[-0.04em] md:text-[3.2rem]">Thêm đề mới</h1>
+    <h1 class="text-[2.4rem] leading-[1.05] font-extrabold tracking-[-0.04em] md:text-[3.2rem]"><SplitText text="Thêm đề mới" /></h1>
     <p class="mt-4 text-[1.08rem] leading-relaxed text-[var(--muted)]">Đề nằm ngay trong kho GitHub của bạn. Tải file PDF lên đúng thư mục là web tự cập nhật sau khoảng 1–2 phút — làm được cả trên điện thoại.</p>
 
     <h2 class="mt-12 text-[1.4rem] font-bold tracking-[-0.02em]">1. Chọn thư mục theo kỳ thi</h2>

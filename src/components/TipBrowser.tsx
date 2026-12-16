@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useMemo, useState } from 'react';
 import { Search, X, ArrowUpRight } from 'lucide-react';
 import { SUBJECTS, SUBJECT_IDS, type SubjectId } from '../lib/subjects';
@@ -69,8 +70,8 @@ export default function TipBrowser({ tips }: { tips: TipItem[] }) {
         </div>
       ) : (
         <ul className="mt-6 grid gap-3 md:grid-cols-2">
-          {list.map((t) => (
-            <li key={t.id}>
+          {list.map((t, i) => (
+            <li key={t.id} className="card-in" style={{ '--i': i } as React.CSSProperties}>
               <a href={url(`meo/${t.id}/`)} className="press card-link glass group relative flex h-full flex-col gap-2.5 rounded-3xl p-5 pr-12">
                 <span className="flex items-center gap-2 text-[0.8rem] text-[var(--muted)]">
                   <span className="size-2 rounded-full" style={{ background: SUBJECTS[t.mon].mau }} aria-hidden="true" />

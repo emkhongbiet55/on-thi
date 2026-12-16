@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { Search, X, CircleCheck, Clock3, FileText } from 'lucide-react';
 import type { Exam } from '../lib/exams';
@@ -134,8 +135,8 @@ export default function ExamBrowser({ exams }: Props) {
         </div>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
-          {list.map((e) => (
-            <li key={e.slug}>
+          {list.map((e, i) => (
+            <li key={e.slug} className="card-in" style={{ '--i': i } as React.CSSProperties}>
               <a href={url(`de-thi/${e.slug}/`)} className="press card-link glass group flex h-full flex-col gap-3 rounded-3xl p-5">
                 <div className="flex items-center gap-2 text-[0.8rem] text-[var(--muted)]">
                   <span className="size-2 rounded-full" style={{ background: KINDS[e.kind].mau }} aria-hidden="true" />

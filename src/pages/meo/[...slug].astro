@@ -1,4 +1,5 @@
 ---
+import SplitText from '../../components/SplitText.astro';
 import 'katex/dist/katex.min.css';
 import Base from '../../layouts/Base.astro';
 import { render } from 'astro:content';
@@ -27,7 +28,7 @@ const mon = SUBJECTS[subjectOf(tip.id)];
       <span class="size-2 rounded-full" style={`background:${mon.mau}`}></span>
       {mon.ten} · {tip.data.chuDe}
     </p>
-    <h1 class="mt-3 text-[2rem] leading-[1.1] font-extrabold tracking-[-0.035em] text-balance md:text-[2.75rem]">{tip.data.tieuDe}</h1>
+    <h1 class="mt-3 text-[2rem] leading-[1.1] font-extrabold tracking-[-0.035em] text-balance md:text-[2.75rem]"><SplitText text={tip.data.tieuDe} by="word" delay={80} /></h1>
     {tip.data.tomTat && <p class="mt-4 text-[1.1rem] leading-relaxed text-[var(--muted)]">{tip.data.tomTat}</p>}
     <div class="my-8 h-px bg-[var(--line)]"></div>
     <div class="prose-vi">

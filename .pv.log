@@ -1,0 +1,4 @@
+npm notice run studyweb@1.0.0 npx
+npm notice run ^"astro^" preview --host 127.0.0.1 --port 4321
+[astro] `markdown.remarkPlugins`, `markdown.rehypePlugins`, and `markdown.remarkRehype` are deprecated. Pass them to `unified({...})` from `@astrojs/markdown-remark` directly instead.
+{"message":" astro  v7.5.1 ready in 90 ms\n┃ Local    http://127.0.0.1:4321/","label":"SKIP_FORMAT","level":"info"}

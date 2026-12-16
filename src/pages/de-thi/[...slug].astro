@@ -1,4 +1,5 @@
 ---
+import SplitText from '../../components/SplitText.astro';
 import Base from '../../layouts/Base.astro';
 import PdfViewer from '../../components/PdfViewer';
 import ImageViewer from '../../components/ImageViewer';
@@ -31,7 +32,7 @@ const meta = [exam.nam, `${exam.phut} phút`, exam.nguon].filter(Boolean);
       <span class="size-2 rounded-full" style={`background:${kind.mau}`}></span>
       {kind.ten}
     </p>
-    <h1 class="mt-2 text-[2rem] leading-[1.08] font-extrabold tracking-[-0.035em] md:text-[2.9rem]">{exam.ten}</h1>
+    <h1 class="mt-2 text-[2rem] leading-[1.08] font-extrabold tracking-[-0.035em] md:text-[2.9rem]"><SplitText text={exam.ten} by="word" delay={80} /></h1>
     <p class="tabular mt-3 text-[0.95rem] text-[var(--muted)]">
       {meta.join('  ·  ')}
       {(exam.coDapAn || exam.dapAn) && (

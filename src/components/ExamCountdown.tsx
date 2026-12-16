@@ -66,9 +66,9 @@ export default function ExamCountdown() {
           </span>
           <span className="pb-[0.6em] text-[clamp(1.1rem,3.6vw,1.6rem)] font-semibold tracking-[-0.02em]">ngày</span>
         </p>
-        <h1 className="mt-4 text-[clamp(1.35rem,4.2vw,2.1rem)] leading-tight font-bold tracking-[-0.03em]">
+        <h2 className="mt-4 text-[clamp(1.35rem,4.2vw,2.1rem)] leading-tight font-bold tracking-[-0.03em]">
           {ready ? (days > 0 ? `nữa là tới ${settings.tenKyThi}` : `Hôm nay là ${settings.tenKyThi}. Chúc bạn làm bài thật tốt!`) : ' '}
-        </h1>
+        </h2>
         <p className="sr-only">{ready ? `Còn ${days} ngày nữa là tới ${settings.tenKyThi}` : ''}</p>
         <p className="mt-2 text-[0.92rem] text-[var(--muted)]">{ready ? `Ngày thi: ${formatDate(settings.ngayThi)}` : ' '}</p>
       </div>
