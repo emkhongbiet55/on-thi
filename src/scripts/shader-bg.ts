@@ -49,6 +49,8 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
 }`;
 
+import { MOTION_EVENT, motionOff } from '../lib/motion';
+
 const VERT = `attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
 
 export function startShaderBackground(canvas: HTMLCanvasElement): void {
@@ -106,7 +108,7 @@ export function startShaderBackground(canvas: HTMLCanvasElement): void {
     { passive: true },
   );
 
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduce = { get matches() { return motionOff(); } };
   const start = performance.now() - 40_000; // bắt đầu giữa chừng cho hình đẹp ngay
   let last = 0;
   let raf = 0;
@@ -135,7 +137,7 @@ export function startShaderBackground(canvas: HTMLCanvasElement): void {
     else raf = requestAnimationFrame(loop);
   };
   document.addEventListener('visibilitychange', run);
-  reduce.addEventListener('change', run);
+  addEventListener(MOTION_EVENT, run);
   // đổi giao diện sáng/tối khi đang giảm chuyển động: vẽ lại một khung
   new MutationObserver(() => reduce.matches && draw(performance.now())).observe(document.documentElement, {
     attributes: true,

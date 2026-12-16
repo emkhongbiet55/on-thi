@@ -25,6 +25,7 @@ const paperPos = [
   { x: '-2%', y: '-16%', z: '70px', r: '-2deg', fd: '-4.1s' },
 ];
 const marquee = exams.slice(0, 12);
+const paperData = papers.map((e) => ({ ten: e.ten, ky: KINDS[e.kind].ten, mau: KINDS[e.kind].mau, phut: e.phut, href: url(`de-thi/${e.slug}/`) }));
 ---
 
 <Base active="home">
@@ -52,7 +53,9 @@ const marquee = exams.slice(0, 12);
       </p>
     </div>
 
-    <div class="paper-stage relative hidden h-[30rem] md:col-span-5 md:block" data-tilt="10" aria-hidden="true">
+    <!-- Cảnh 3D (Three.js). Trước khi tải xong / máy không có WebGL: chồng giấy CSS -->
+    <div id="hero-3d" class="hero-3d relative -mx-5 h-[24rem] md:col-span-5 md:mx-0 md:-mr-10 md:h-[34rem]" data-papers={JSON.stringify(paperData)} aria-hidden="true">
+     <div class="paper-stage hero-fallback absolute inset-0" data-tilt="10">
       <div class="paper-stack">
         {
           papers.map((e, k) => (
@@ -82,6 +85,7 @@ const marquee = exams.slice(0, 12);
           ))
         }
       </div>
+     </div>
     </div>
   </section>
 
@@ -171,3 +175,26 @@ const marquee = exams.slice(0, 12);
     </section>
   </div>
 </Base>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  let cleanup: (() => void) | null = null;
+  async function init() {
+    const host = document.getElementById('hero-3d');
+    if (!host || host.dataset.mounted) return;
+    host.dataset.mounted = '1';
+    try {
+      const { mountHeroScene } = await import('../scripts/hero-scene');
+      cleanup = await mountHeroScene(host, JSON.parse(host.dataset.papers ?? '[]'), (href) => navigate(href));
+    } catch (e) {
+      console.warn('Không dựng được cảnh 3D, dùng chồng giấy thường', e);
+    }
+  }
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = null;
+  });
+  init();
+</script>

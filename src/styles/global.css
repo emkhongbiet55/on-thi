@@ -306,14 +306,13 @@ body {
   padding: 0.4em 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
+/* Người dùng tắt hiệu ứng bằng nút trên thanh trên */
+html.motion-off *,
+html.motion-off *::before,
+html.motion-off *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
 }
 
 /* Ô tìm kiếm: khung ngoài đã có trạng thái focus, bỏ viền và nút xoá mặc định */
@@ -692,4 +691,21 @@ html.fx .paper {
 }
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* Cảnh 3D ở phần mở đầu */
+.hero-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: hero-canvas-in 1s ease both;
+}
+@keyframes hero-canvas-in {
+  from {
+    opacity: 0;
+  }
+}
+.hero-3d.is-3d .hero-fallback {
+  display: none;
 }

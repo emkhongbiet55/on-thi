@@ -82,3 +82,15 @@ test('PDF dài: trang đã cuộn qua được giải phóng bộ nhớ', async 
   }
   await expect.poll(() => first.evaluate((c: HTMLCanvasElement) => c.width), { timeout: 10_000 }).toBe(0);
 });
+
+test('nút tắt hiệu ứng: tắt được và nhớ sau khi tải lại', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  // máy tắt hoạt ảnh nhưng web vẫn bật hiệu ứng theo lựa chọn mặc định
+  await expect(page.locator('html')).not.toHaveClass(/motion-off/);
+  await page.getByRole('button', { name: 'Tắt hiệu ứng chuyển động' }).click();
+  await expect(page.locator('html')).toHaveClass(/motion-off/);
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/motion-off/);
+  await expect(page.getByRole('button', { name: 'Bật hiệu ứng chuyển động' })).toBeVisible();
+});

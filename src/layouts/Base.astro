@@ -46,13 +46,17 @@ const fullTitle = title ? `${title} · Ôn thi` : 'Ôn thi — đề, mẹo và 
         }
         apply();
         document.addEventListener('astro:after-swap', apply);
-        // Bật hiệu ứng hiện dần (nếu script hiệu ứng lỗi thì sau 3 giây vẫn hiện nội dung)
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          document.documentElement.classList.add('fx');
-          setTimeout(function () {
-            if (!window.__fx) document.documentElement.classList.remove('fx');
-          }, 3000);
-        }
+        // Hiệu ứng: mặc định bật (người dùng tắt bằng nút ✦ trên thanh trên).
+        // Nếu script hiệu ứng lỗi thì sau 3 giây vẫn hiện nội dung.
+        var off = false;
+        try {
+          off = localStorage.getItem('studyweb.motion') === 'off';
+        } catch (e) {}
+        document.documentElement.classList.toggle('motion-off', off);
+        document.documentElement.classList.add('fx');
+        setTimeout(function () {
+          if (!window.__fx) document.documentElement.classList.remove('fx');
+        }, 3000);
       })();
     </script>
     <ClientRouter />

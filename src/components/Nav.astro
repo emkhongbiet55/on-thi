@@ -2,6 +2,7 @@
 import { House, FileText, Lightbulb, Timer } from 'lucide-react';
 import { url } from '../lib/url';
 import ThemeToggle from './ThemeToggle';
+import MotionToggle from './MotionToggle';
 
 export type NavKey = 'home' | 'de-thi' | 'meo' | 'bam-gio' | 'none';
 interface Props {
@@ -47,7 +48,10 @@ const items = [
     }
   </nav>
 
-  <ThemeToggle client:load />
+  <div class="flex items-center gap-2">
+    <MotionToggle client:load />
+    <ThemeToggle client:load />
+  </div>
 </header>
 
 <!-- Thanh tab dưới đáy (điện thoại) -->

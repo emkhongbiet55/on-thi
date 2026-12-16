@@ -4,10 +4,11 @@
 // - [data-tilt]: nghiêng 3D theo con trỏ, có quán tính
 // - [data-magnetic]: nút "hút" nhẹ về phía con trỏ
 // - #cursor-glow: quầng sáng mềm đi theo chuột
-// Chỉ chạy hiệu ứng chuột trên máy có chuột; tôn trọng "giảm chuyển động".
+// Chỉ chạy hiệu ứng chuột trên máy có chuột; tắt khi người dùng bấm nút tắt hiệu ứng.
 
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+import { motionOff } from '../lib/motion';
+const reduce = { get matches() { return motionOff(); } };
 
 // ——— Hiện dần khi cuộn ———
 let io: IntersectionObserver | null = null;

@@ -1,5 +1,6 @@
+import { useMotionOff } from '../lib/motion';
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Pause, Play, Plus, Square, FileText, BellRing } from 'lucide-react';
 import { useTimer } from '../lib/useTimer';
 import { formatClock, isFinished, isPaused, isWarning, markAlarmed, remainingMs, saveTimer } from '../lib/timer';
@@ -13,7 +14,7 @@ export default function TimerIsland() {
   const { state, now, pause, resume, add, stop } = useTimer();
   const [open, setOpen] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
-  const reduce = useReducedMotion();
+  const reduce = useMotionOff();
   const ref = useRef<HTMLDivElement>(null);
   const [path, setPath] = useState('');
 

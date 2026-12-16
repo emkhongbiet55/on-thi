@@ -1,5 +1,6 @@
+import { useMotionOff } from '../lib/motion';
 import { useEffect, useRef, useState } from 'react';
-import { animate, AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { animate, AnimatePresence, motion } from 'motion/react';
 import { Pencil, X } from 'lucide-react';
 import { daysUntil } from '../lib/days';
 import { DEFAULT_SETTINGS, SETTINGS_EVENT, getSettings, saveSettings, type Settings } from '../lib/settings';
@@ -16,7 +17,7 @@ export default function ExamCountdown() {
   const [ready, setReady] = useState(false);
   const [editing, setEditing] = useState(false);
   const numRef = useRef<HTMLSpanElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useMotionOff();
 
   useEffect(() => {
     const sync = () => setSettings(getSettings());
@@ -83,7 +84,7 @@ export default function ExamCountdown() {
 function EditSheet({ initial, onClose }: { initial: Settings; onClose: () => void }) {
   const [ten, setTen] = useState(initial.tenKyThi);
   const [ngay, setNgay] = useState(initial.ngayThi);
-  const reduce = useReducedMotion();
+  const reduce = useMotionOff();
   const valid = ten.trim() !== '' && /^\d{4}-\d{2}-\d{2}$/.test(ngay);
 
   useEffect(() => {
