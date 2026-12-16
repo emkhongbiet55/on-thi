@@ -1,10 +1,10 @@
 ---
-import { House, FileText, Lightbulb, Timer } from 'lucide-react';
+import { House, FileText, Lightbulb, Timer, Sigma } from 'lucide-react';
 import { url } from '../lib/url';
 import ThemeToggle from './ThemeToggle';
 import MotionToggle from './MotionToggle';
 
-export type NavKey = 'home' | 'de-thi' | 'meo' | 'bam-gio' | 'none';
+export type NavKey = 'home' | 'de-thi' | 'cong-thuc' | 'meo' | 'bam-gio' | 'none';
 interface Props {
   active: NavKey;
 }
@@ -13,6 +13,7 @@ const { active } = Astro.props;
 const items = [
   { key: 'home', href: url(''), label: 'Trang chủ', Icon: House },
   { key: 'de-thi', href: url('de-thi/'), label: 'Đề thi', Icon: FileText },
+  { key: 'cong-thuc', href: url('cong-thuc/'), label: 'Công thức', Icon: Sigma },
   { key: 'meo', href: url('meo/'), label: 'Mẹo', Icon: Lightbulb },
   { key: 'bam-gio', href: url('bam-gio/'), label: 'Bấm giờ', Icon: Timer },
 ] as const;
@@ -57,7 +58,7 @@ const items = [
 <!-- Thanh tab dưới đáy (điện thoại) -->
 <nav
   aria-label="Điều hướng chính"
-  class="tabbar fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex w-[min(25rem,calc(100%-1.5rem))] items-stretch justify-between rounded-[1.75rem] p-1.5 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.7)] md:hidden"
+  class="tabbar fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex w-[min(28rem,calc(100%-1.5rem))] items-stretch justify-between rounded-[1.75rem] p-1.5 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.7)] md:hidden"
 >
   {
     items.map(({ key, href, label, Icon }) => (
@@ -65,7 +66,7 @@ const items = [
         href={href}
         aria-current={active === key ? 'page' : undefined}
         class:list={[
-          'press flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-[1.35rem] text-[0.7rem] font-medium',
+          'press flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-[1.35rem] text-[0.66rem] font-medium whitespace-nowrap',
           active === key ? 'bg-[var(--surface-strong)] text-[var(--fg)]' : 'text-[var(--muted)]',
         ]}
       >

@@ -53,3 +53,11 @@ npm run e2e      # build + kiểm thử giao diện (điện thoại và máy t�
 ```
 
 Công nghệ: Astro, React, Tailwind CSS, pdf.js, KaTeX. Thiết kế và kế hoạch: `docs/superpowers/`.
+
+## Thêm bảng công thức
+
+Bỏ file PDF vào `public/cong-thuc/<môn>/` (môn: `toan`, `ly`, `anh`, `chung`). Có thể thêm file `.json` cùng tên để ghi tên đẹp, mô tả và số trang:
+
+```json
+{ "ten": "Công thức Vật lý 12", "moTa": "Tóm tắt toàn bộ công thức", "trang": 5 }
+```

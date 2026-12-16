@@ -1,0 +1,36 @@
+---
+import SplitText from '../../components/SplitText.astro';
+import Base from '../../layouts/Base.astro';
+import PdfViewer from '../../components/PdfViewer';
+import { getFormulas } from '../../lib/formula-data';
+import type { Formula } from '../../lib/formulas';
+import { SUBJECTS } from '../../lib/subjects';
+import { url } from '../../lib/url';
+import { ArrowLeft, Download } from 'lucide-react';
+
+export function getStaticPaths() {
+  return getFormulas().map((f) => ({ params: { slug: f.slug }, props: { f } }));
+}
+const { f } = Astro.props as { f: Formula };
+const mon = SUBJECTS[f.mon];
+---
+
+<Base title={f.ten} active="cong-thuc" description={f.moTa ?? `Bảng công thức ${mon.ten}`}>
+  <a href={url('cong-thuc/')} class="press -ml-2 inline-flex h-10 items-center gap-1.5 rounded-full px-2 text-[0.9rem] text-[var(--muted)] hover:text-[var(--fg)]">
+    <ArrowLeft className="size-4" /> Công thức
+  </a>
+  <header class="mt-4 mb-8 max-w-3xl">
+    <p class="flex items-center gap-2 text-[0.88rem] text-[var(--muted)]">
+      <span class="size-2 rounded-full" style={`background:${mon.mau}`}></span>
+      {f.mon === 'chung' ? 'Chung' : mon.ten}{f.trang && ` · ${f.trang} trang`}
+    </p>
+    <h1 class="mt-2 text-[2rem] leading-[1.08] font-extrabold tracking-[-0.035em] md:text-[2.9rem]"><SplitText text={f.ten} by="word" delay={80} /></h1>
+    {f.moTa && <p class="mt-4 max-w-[60ch] leading-relaxed text-[color-mix(in_oklab,var(--fg)_80%,transparent)]">{f.moTa}</p>}
+    <div class="mt-6 flex">
+      <a href={url(f.file)} download class="press btn-ghost flex h-13 items-center justify-center gap-2 rounded-2xl px-5 font-medium">
+        <Download className="size-4" /> Tải về để in
+      </a>
+    </div>
+  </header>
+  <PdfViewer client:only="react" src={url(f.file)} assetBase={url('')} />
+</Base>

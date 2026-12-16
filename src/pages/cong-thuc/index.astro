@@ -1,0 +1,55 @@
+---
+import SplitText from '../../components/SplitText.astro';
+import Base from '../../layouts/Base.astro';
+import { getFormulas } from '../../lib/formula-data';
+import { SUBJECTS, SUBJECT_IDS } from '../../lib/subjects';
+import { url } from '../../lib/url';
+import { FileText, ArrowUpRight } from 'lucide-react';
+
+const all = getFormulas();
+const groups = SUBJECT_IDS.map((mon) => ({ mon, items: all.filter((f) => f.mon === mon) })).filter((g) => g.items.length > 0);
+const tenMon = (mon: keyof typeof SUBJECTS) => (mon === 'chung' ? 'Chung' : SUBJECTS[mon].ten);
+---
+
+<Base title="Công thức" active="cong-thuc" description="Bảng công thức tóm tắt Toán, Vật lý, Tiếng Anh để ôn nhanh trước khi làm đề.">
+  <header class="mb-8">
+    <h1 class="text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.045em] md:text-[3.6rem]"><SplitText text="Công thức" /></h1>
+    <p class="mt-3 max-w-[52ch] text-[var(--muted)]" data-reveal="250">Bảng công thức tóm tắt theo môn. Mở xem ngay trên web hoặc tải về để in ra.</p>
+  </header>
+
+  {
+    groups.length === 0 ? (
+      <div class="glass rounded-3xl px-6 py-14 text-center">
+        <p class="text-lg font-semibold">Chưa có bảng công thức nào</p>
+        <p class="mt-1 text-[var(--muted)]">Thêm file PDF vào thư mục public/cong-thuc/&lt;môn&gt;/ rồi đẩy lên GitHub.</p>
+      </div>
+    ) : (
+      groups.map((g) => (
+        <section class="mb-10" aria-labelledby={`mon-${g.mon}`}>
+          <h2 id={`mon-${g.mon}`} class="mb-4 flex items-center gap-2.5 text-[1.25rem] font-bold tracking-[-0.02em]">
+            <span class="size-2.5 rounded-full" style={`background:${SUBJECTS[g.mon].mau}`} />
+            {tenMon(g.mon)}
+            <span class="tabular text-[0.9rem] font-medium text-[var(--muted)]">{g.items.length}</span>
+          </h2>
+          <ul class="grid gap-3 md:grid-cols-2">
+            {g.items.map((f, i) => (
+              <li class="card-in" style={`--i:${i}`}>
+                <a href={url(`cong-thuc/${f.slug}/`)} class="press card-link glass group flex h-full items-start gap-4 rounded-3xl p-5">
+                  <span class="grid size-12 shrink-0 place-items-center rounded-2xl" style={`background:color-mix(in oklab, ${SUBJECTS[g.mon].mau} 18%, transparent);color:${SUBJECTS[g.mon].mau}`}>
+                    <FileText className="size-6" />
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-[1.08rem] leading-snug font-semibold tracking-[-0.01em]">{f.ten}</span>
+                    {f.moTa && <span class="mt-1 block text-[0.9rem] leading-relaxed text-[var(--muted)]">{f.moTa}</span>}
+                    {f.trang && <span class="tabular mt-2 block text-[0.82rem] text-[var(--faint)]">{f.trang} trang · PDF</span>}
+                  </span>
+                  <ArrowUpRight className="size-5 shrink-0 text-[var(--faint)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    )
+  }
+</Base>

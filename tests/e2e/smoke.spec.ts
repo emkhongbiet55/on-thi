@@ -20,7 +20,7 @@ test('kho đề lọc được và mở đề vẽ được trang PDF', async ({
   const errors = collectErrors(page);
   await page.goto('/de-thi/');
   await expect(page.getByText(/^\d+ đề$/)).toBeVisible();
-  await page.getByPlaceholder(/Tìm đề/).fill('minh hoa 2026');
+  await page.getByPlaceholder(/Tìm đề/).fill('minh hoa chinh thuc 2026');
   await expect(page.getByText('1 đề')).toBeVisible();
   await page.screenshot({ path: `test-results/shots/kho-de-${test.info().project.name}.png`, fullPage: true });
   await page.getByRole('link', { name: /Đề minh họa chính thức 2026/ }).click();
@@ -93,4 +93,12 @@ test('nút tắt hiệu ứng: tắt được và nhớ sau khi tải lại', as
   await page.reload();
   await expect(page.locator('html')).toHaveClass(/motion-off/);
   await expect(page.getByRole('button', { name: 'Bật hiệu ứng chuyển động' })).toBeVisible();
+});
+
+test('mục Công thức: mở bảng công thức Vật lý và xem được PDF', async ({ page }) => {
+  await page.goto('/cong-thuc/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Công thức/);
+  await page.getByRole('link', { name: /Công thức Vật lý 12/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Công thức Vật lý 12/);
+  await expect(page.getByText(/Trang 1\/5/)).toBeVisible({ timeout: 30_000 });
 });

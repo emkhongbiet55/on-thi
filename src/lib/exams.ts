@@ -42,7 +42,7 @@ export function prettifyName(base: string): string {
 }
 
 /** Chỉ giữ a-z, 0-9, gạch ngang (bỏ dấu tiếng Việt). */
-function slugify(base: string): string {
+export function slugify(base: string): string {
   return base
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
